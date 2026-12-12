@@ -1,0 +1,23 @@
+name: Deploy to localhost:8125
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # adds a manual "Run workflow" button in the Actions tab
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      # Make /var/www/mysite match the new build exactly (old files are removed)
+      - run: rsync -a --delete dist/runner/browser/ /var/www/mysite/
